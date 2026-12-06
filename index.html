@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>代幣化 2030：Wall Street On-Chain</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@400;500&family=Noto+Sans+TC:wght@300;400;500&family=Noto+Serif+TC:wght@300;400;500&display=swap">
+<style>
+:root{
+  --bg:#EAE7E1;--paper:#F3F1EC;--ink:#1F1D1A;--muted:#625D55;--rule:#CBC6BC;--accent:#6B5641;--mark:#D9D3C7;
+  --band:#E1DDD5;--inv-bg:#24211D;--inv-fg:#EDE9E2;--inv-mut:#A9A399;
+  --c1:#A2561E;--c2:#1F6E9A;--c3:#6E8124;--hl:rgba(107,86,65,.17);
+  --serif-lat:"Cormorant Garamond","Noto Serif TC","Songti TC",Georgia,serif;
+  --serif:"Noto Serif TC","Songti TC","PMingLiU",Georgia,serif;
+  --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --label:"Jost","Noto Sans TC",system-ui,sans-serif;
+  --scale:1;color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#171614;--paper:#1F1D1A;--ink:#E9E5DD;--muted:#BBB5AB;--rule:#403C36;--accent:#C7B194;--mark:#2C2925;
+  --band:#201E1B;--inv-bg:#D8D1C4;--inv-fg:#1A1816;--inv-mut:#5E584F;
+  --c1:#C0753A;--c2:#3C8DBF;--c3:#8A9C3A;--hl:rgba(199,177,148,.22);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#171614;--paper:#1F1D1A;--ink:#E9E5DD;--muted:#BBB5AB;--rule:#403C36;--accent:#C7B194;--mark:#2C2925;
+  --band:#201E1B;--inv-bg:#D8D1C4;--inv-fg:#1A1816;--inv-mut:#5E584F;--c1:#C0753A;--c2:#3C8DBF;--c3:#8A9C3A;--hl:rgba(199,177,148,.22);color-scheme:dark}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-weight:300;font-size:calc(20px*var(--scale));line-height:1.8;-webkit-font-smoothing:antialiased;padding-bottom:env(safe-area-inset-bottom,0px)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+a{color:inherit;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px}
+a:hover{text-decoration-color:var(--ink)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+:focus-visible{outline:1px solid var(--accent);outline-offset:3px}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+@media (max-width:600px){.wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}body{font-size:calc(17.5px*var(--scale))}}
+.lab{font-family:var(--label);font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:400}
+.num{font-family:var(--serif-lat);font-weight:300;font-style:italic}
+strong{font-weight:500;color:var(--ink);background:linear-gradient(transparent 58%,var(--hl) 58%);padding:0 .06em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.grain{position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.07;mix-blend-mode:soft-light;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* top bar */
+.bar{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--rule);opacity:0;transition:opacity .2s}
+.bar:hover,.bar:focus-within{opacity:1}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;flex-wrap:wrap;padding-block:8px}
+.bar .brand{font-family:var(--label);font-size:14px;letter-spacing:.2em;text-transform:uppercase;text-decoration:none}
+.tools{display:flex;gap:24px;align-items:center}
+.tools button{font-family:var(--label);font-size:15px;letter-spacing:.16em;text-transform:uppercase}
+.tools button[aria-pressed="true"]{text-decoration:underline;text-underline-offset:5px;text-decoration-color:var(--accent)}
+.tools .timer{font-variant-numeric:tabular-nums;letter-spacing:.08em}
+.tools .timer.warn{color:var(--c1)}
+@media (max-width:760px){.bar .brand{display:none}.bar .wrap{justify-content:center}.tools{gap:16px}}
+
+/* hero */
+.hero{padding-block:clamp(56px,10vw,120px) 64px;position:relative;overflow:hidden}
+.hero .wrap{position:relative}
+.hero .lab{display:block;margin-bottom:28px}
+.hero h1{font-family:var(--serif);font-weight:300;font-size:clamp(44px,7.4vw,104px);line-height:1.12;margin:0;letter-spacing:.02em;text-wrap:balance}
+.hero h1 em{font-family:var(--serif-lat);font-style:italic;font-weight:300;letter-spacing:0;color:var(--accent)}
+.hero .range{font-family:var(--serif-lat);font-size:clamp(24px,3vw,38px);font-weight:300;margin:18px 0 0}
+.hero .intro{max-width:36em;color:var(--muted);margin:28px 0 0}
+.hero .wm{position:absolute;right:-.04em;top:.02em;font-family:var(--serif-lat);font-style:italic;font-weight:300;font-size:clamp(200px,30vw,460px);line-height:.8;color:transparent;-webkit-text-stroke:1px var(--rule);pointer-events:none;user-select:none;letter-spacing:-.02em}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:40px}
+.chips a{font-family:var(--label);font-size:15px;letter-spacing:.06em;border:1px solid var(--rule);border-radius:999px;padding:6px 16px;text-decoration:none}
+.chips a:hover{border-color:var(--ink)}
+.chips a .n{font-family:var(--serif-lat);font-style:italic;color:var(--accent);margin-right:6px}
+
+/* sections */
+.sec{border-top:1px solid var(--rule);padding-block:clamp(64px,8vw,112px);scroll-margin-top:env(safe-area-inset-top,0px)}
+.sec.alt{background:var(--band)}
+.sec-in{display:grid;grid-template-columns:150px minmax(0,1fr);gap:32px 40px}
+.sh-meta{display:flex;flex-direction:column;gap:10px;align-self:start;position:sticky;top:calc(100px + env(safe-area-inset-top,0px))}
+.sh-meta .num{font-size:54px;line-height:1;color:var(--accent)}
+.sh-meta .lab{font-family:var(--serif);font-size:20px;letter-spacing:.04em;color:var(--ink);text-transform:none}
+.sh-meta .pg{font-family:var(--label);font-size:14px;letter-spacing:.08em;color:var(--muted)}
+.sh-meta .min{font-family:var(--label);font-size:13px;letter-spacing:.12em;color:var(--muted)}
+.sb{min-width:0;max-width:1040px}
+.sb h2{font-family:var(--serif);font-weight:400;font-size:clamp(32px,4.4vw,54px);line-height:1.3;margin:0;text-wrap:balance}
+.sb .date{font-family:var(--label);font-size:17px;letter-spacing:.04em;color:var(--muted);margin:14px 0 0}
+.lead{font-size:1.1em;margin:30px 0 0;max-width:40em}
+.sb h3{font-family:var(--label);font-weight:500;font-size:18px;letter-spacing:.1em;color:var(--ink);margin:52px 0 20px;display:flex;align-items:center;gap:14px}
+.sb h3::before{content:"";width:32px;height:1px;background:var(--accent);flex:none}
+.sb p{margin:14px 0 0}
+.note{color:var(--muted);font-size:.9em}
+.src{color:var(--muted);font-size:15px;margin-top:14px;line-height:1.6}
+blockquote{margin:24px 0 0;padding:4px 0 4px 22px;border-left:1px solid var(--accent);font-family:var(--serif);font-size:1.05em}
+blockquote cite{display:block;font-family:var(--label);font-style:normal;font-size:14px;letter-spacing:.08em;color:var(--muted);margin-top:6px}
+@media (max-width:860px){.sec-in{grid-template-columns:1fr;gap:20px}.sh-meta{position:static;flex-direction:row;align-items:baseline;gap:16px;flex-wrap:wrap}.sh-meta .num{font-size:36px}}
+
+.chapter{background:var(--inv-bg);color:var(--inv-fg);padding-block:clamp(72px,10vw,140px) clamp(56px,7vw,96px);position:relative;overflow:hidden;scroll-margin-top:env(safe-area-inset-top,0px)}
+.chapter .wrap{display:grid;grid-template-columns:150px minmax(0,1fr);gap:40px;align-items:end}
+.chapter .big{font-family:var(--serif-lat);font-weight:300;font-style:italic;font-size:clamp(96px,16vw,220px);line-height:.9}
+.chapter h2{font-family:var(--serif);font-weight:300;font-size:clamp(30px,3.6vw,46px);margin:0;color:var(--inv-fg)}
+.chapter p{color:var(--inv-mut);margin:10px 0 0}
+.chapter .lab{color:var(--inv-mut)}
+.chapter::after{content:attr(data-range);position:absolute;right:max(24px,env(safe-area-inset-right,0px));bottom:24px;font-family:var(--label);font-size:15px;letter-spacing:.2em;color:var(--inv-mut)}
+@media (max-width:860px){.chapter .wrap{grid-template-columns:1fr;gap:12px}}
+
+/* rows */
+.rows{border-top:1px solid var(--ink);margin-top:8px}
+.row{display:grid;grid-template-columns:210px minmax(0,1fr);gap:8px 32px;padding:18px 0;border-bottom:1px solid var(--rule)}
+.row>.k{font-family:var(--serif);font-weight:500;font-size:19px}
+.row>.k.kn{display:flex;gap:.7em;align-items:baseline}
+.row>.k.kn>span:first-child{flex:none;min-width:.8em}
+@media (max-width:600px){.row{grid-template-columns:1fr}}
+
+/* tabs */
+.tabs{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--rule)}
+.tabs button{padding:14px 22px 14px 0;margin-right:18px;font-family:var(--serif);font-size:20px;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.tabs button:hover{color:var(--ink)}
+.panel{padding:24px 0 0;min-height:7em}
+
+/* accordion */
+details.acc{border-bottom:1px solid var(--rule)}
+details.acc:first-of-type{border-top:1px solid var(--ink)}
+details.acc summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:230px minmax(0,1fr) 24px;gap:24px;padding:18px 0;align-items:baseline}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc summary .k{font-family:var(--serif);font-weight:500}
+details.acc summary .v{color:var(--muted)}
+details.acc summary::after{content:"+";font-family:var(--serif-lat);font-size:30px;line-height:1;color:var(--muted);text-align:right}
+details.acc[open] summary::after{content:"–"}
+details.acc .body{padding:0 0 22px 254px}
+@media (max-width:700px){details.acc summary{grid-template-columns:1fr 20px}details.acc summary .k{grid-column:1/-1}details.acc .body{padding-left:0}}
+
+/* flow */
+.flow{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));border-top:1px solid var(--ink)}
+.flow>div{padding:18px 20px 18px 0;border-right:1px solid var(--rule);margin-right:20px}
+.flow>div:last-child{border-right:0;margin-right:0}
+.flow .n{font-family:var(--serif-lat);font-style:italic;font-size:36px;line-height:1;display:block;margin-bottom:10px;color:var(--accent)}
+.flow b{font-family:var(--serif);font-weight:500}
+.flow p{font-size:17px;line-height:1.7}
+@media (max-width:760px){.flow{grid-template-columns:1fr}.flow>div{border-right:0;margin-right:0;border-bottom:1px solid var(--rule)}}
+
+/* figures */
+.figs{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));border-top:1px solid var(--ink)}
+.figs>div{padding:22px 20px 22px 0;border-right:1px solid var(--rule);margin-right:20px}
+.figs>div:last-child{border-right:0;margin-right:0}
+.figs .v{font-family:var(--serif-lat);font-weight:300;font-size:clamp(44px,5vw,64px);line-height:1;display:block;font-variant-numeric:lining-nums;color:var(--accent)}
+.figs .v small{font-family:var(--serif);font-size:.36em;margin-left:4px;color:var(--ink)}
+.figs p{font-size:16px;color:var(--muted);margin:12px 0 0;line-height:1.6}
+@media (max-width:860px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.figs>div:nth-child(2n){border-right:0;margin-right:0}.figs>div{border-bottom:1px solid var(--rule)}}
+
+/* matrix */
+.mx{overflow-x:auto;margin-top:8px}
+.mx table{width:100%;border-collapse:collapse;min-width:900px;font-size:16.5px;line-height:1.6}
+.mx th,.mx td{text-align:left;vertical-align:top;padding:14px 16px 14px 0;border-bottom:1px solid var(--rule);font-weight:300}
+.mx thead th{border-bottom:1px solid var(--ink);font-family:var(--label);font-size:14px;letter-spacing:.08em;color:var(--muted);font-weight:400}
+.mx tbody th{font-family:var(--serif);font-weight:500;width:170px;font-size:18px}
+.mx tbody tr{cursor:pointer}
+.mx tbody tr:hover td,.mx tbody tr:hover th{background:var(--mark)}
+.mx tbody tr.on td,.mx tbody tr.on th{background:var(--mark)}
+.mx tbody tr.on th{box-shadow:inset 3px 0 0 var(--accent);padding-left:10px}
+.cap{margin-top:18px;padding:18px 0 0;border-top:1px solid var(--rule);min-height:5em}
+.cap .d{font-family:var(--serif-lat);font-size:26px;color:var(--accent);margin-right:12px}
+
+/* quadrant (Fig. 6) — same language as the matrix */
+.quad{display:grid;grid-template-columns:42px repeat(2,minmax(0,1fr));grid-template-rows:auto auto auto;border-top:1px solid var(--ink);margin-top:8px}
+.quad .ax{font-family:var(--label);font-size:13px;letter-spacing:.08em;color:var(--muted)}
+.quad .ay{grid-row:1/3;writing-mode:vertical-rl;transform:rotate(180deg);text-align:center;padding:8px 0}
+.quad .axx{grid-column:2/4;text-align:center;padding-top:10px}
+.quad button{text-align:left;padding:18px 18px 18px 14px;border-bottom:1px solid var(--rule);border-left:1px solid var(--rule);min-height:120px}
+.quad button:hover,.quad button[aria-pressed="true"]{background:var(--mark)}
+.quad button[aria-pressed="true"]{box-shadow:inset 3px 0 0 var(--accent)}
+.quad b{display:block;font-family:var(--serif);font-weight:500;font-size:19px}
+.quad span.w{display:block;font-size:15.5px;color:var(--muted);line-height:1.6;margin-top:4px}
+
+.pill{display:inline-block;font-family:var(--label);font-size:13px;letter-spacing:.1em;border:1px solid var(--ink);border-radius:999px;padding:1px 10px;margin-right:6px;vertical-align:2px;white-space:nowrap}
+.pill.soft{border-color:var(--rule);color:var(--muted)}
+
+/* charts */
+.chart{position:relative;margin-top:18px}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart .grid line{stroke:var(--rule);stroke-width:1}
+.chart .axis text,.chart .xt{font-family:var(--label);font-size:13px;fill:var(--muted)}
+.chart .lbl{font-family:var(--sans);font-size:17px;fill:var(--ink)}
+.chart .val{font-family:var(--serif-lat);font-size:20px;fill:var(--ink)}
+.chart .hit{fill:transparent;cursor:default}
+.chart .hit:hover{fill:var(--mark);opacity:.6}
+.chart svg rect:not(.hit),.chart svg text,.chart svg circle,.chart svg line{pointer-events:none}
+.tip{position:absolute;pointer-events:none;background:var(--paper);border:1px solid var(--rule);border-radius:6px;padding:8px 12px;font-size:14.5px;line-height:1.55;min-width:150px;box-shadow:0 6px 18px rgba(0,0,0,.08);opacity:0;transition:opacity .12s;z-index:5}
+.tip .h{font-family:var(--label);letter-spacing:.08em;color:var(--muted);font-size:13px;margin-bottom:2px}
+.tip .r{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.tip .r i{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:6px}
+.tip .r b{font-weight:500;font-variant-numeric:tabular-nums}
+.ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-top:6px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px}
+.legend button{display:inline-flex;align-items:center;gap:8px;font-size:15px;color:var(--ink)}
+.legend button i{width:18px;height:8px;display:inline-block;border-radius:2px}
+.legend button[aria-pressed="false"]{color:var(--muted);text-decoration:line-through}
+.legend button[aria-pressed="false"] i{opacity:.3}
+.dtab{width:100%;border-collapse:collapse;font-size:15px;margin-top:14px;font-variant-numeric:tabular-nums}
+.dtab th,.dtab td{padding:6px 10px 6px 0;border-bottom:1px solid var(--rule);text-align:right;font-weight:300;white-space:nowrap}
+.dtab th:first-child,.dtab td:first-child{text-align:left;white-space:normal}
+.dtab thead th{font-family:var(--label);font-size:13px;color:var(--muted)}
+.verdict{margin-top:18px;font-family:var(--serif);font-size:19px;line-height:1.7;min-height:3.4em}
+
+/* segmented control */
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{font-family:var(--label);font-size:15px;letter-spacing:.06em;padding:7px 16px;border:1px solid var(--rule);border-radius:999px;color:var(--muted)}
+.seg button[aria-pressed="true"]{border-color:var(--ink);color:var(--ink);background:var(--paper)}
+.seg button:hover{color:var(--ink)}
+
+/* bars */
+.bars{margin-top:22px;border-top:1px solid var(--ink)}
+.bars>div{display:grid;grid-template-columns:230px minmax(0,1fr) 92px;gap:16px;align-items:center;padding:10px 0;border-bottom:1px solid var(--rule)}
+.bars>div.sub>span:first-child{padding-left:1.2em;color:var(--muted);font-size:.92em}
+.bars .track{height:14px;position:relative}
+.bars .fill{position:absolute;top:0;bottom:0;left:0;border-radius:0 4px 4px 0;background:var(--accent);transition:width .35s}
+.bars .fill.b2{background:var(--c2)}
+.bars .val{font-family:var(--serif-lat);font-size:24px;text-align:right;white-space:nowrap}
+.bars .val small{font-family:var(--label);font-size:12px;color:var(--muted);display:block;line-height:1}
+@media (max-width:760px){.bars>div{grid-template-columns:1fr 80px}.bars .track{grid-column:1/-1;grid-row:2}}
+
+/* overlay index */
+.ov{position:fixed;inset:0;z-index:40;background:var(--bg);overflow-y:auto;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.ov .wrap{padding-block:28px 64px}
+.ov-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:36px}
+.ov-top button{font-family:var(--label);font-size:15px;letter-spacing:.2em;text-transform:uppercase}
+.ov-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 64px}
+.ov-gh{display:flex;gap:20px;align-items:flex-end;padding-bottom:14px;border-bottom:1px solid var(--ink);text-decoration:none}
+.ov-gh .big{font-family:var(--serif-lat);font-weight:300;font-style:italic;font-size:64px;line-height:.85;color:var(--accent)}
+.ov-gh .gt{display:block;font-family:var(--serif);font-size:24px;line-height:1.3}
+.ov ol{list-style:none;margin:0;padding:0}
+.ov li a{display:flex;gap:18px;align-items:baseline;padding:12px 0 12px 8px;border-bottom:1px solid var(--rule);text-decoration:none}
+.ov li .num{font-size:26px;min-width:2.4em;color:var(--accent)}
+.ov li .t{font-family:var(--serif);font-size:clamp(19px,2.2vw,24px);font-weight:300}
+.ov li .lab{margin-left:auto;font-size:13px;white-space:nowrap;text-transform:none}
+.ov li a:hover .t{color:var(--accent)}
+.ov .tot{margin-top:28px;color:var(--muted);font-size:16px}
+@media (max-width:760px){.ov-cols{grid-template-columns:1fr}}
+
+/* progress */
+.prog{position:fixed;right:max(20px,env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:15;display:flex;gap:10px;align-items:center;background:var(--bg);border:1px solid var(--rule);border-radius:999px;padding:6px 8px 6px 18px}
+.prog .lab{white-space:nowrap;font-size:14px}
+.prog button{width:44px;height:44px;border-radius:50%;font-family:var(--serif-lat);font-size:28px;line-height:1;display:grid;place-items:center}
+.prog button:hover{background:var(--mark)}
+@media (max-width:600px){.prog .pt{display:none}}
+.prog{opacity:0;transition:opacity .2s}
+.prog:hover,.prog:focus-within{opacity:1}
+
+footer{border-top:1px solid var(--ink);padding-block:40px 110px;color:var(--muted);font-size:15.5px}
+footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
+kbd{font-family:var(--label);font-size:13px;border:1px solid var(--rule);border-radius:4px;padding:0 5px}
+/* ---- data-briefing layout (same visual style as the reference) ---- */
+html{scroll-padding-top:0}
+.sec{min-height:100svh;display:flex;align-items:center;padding-block:clamp(56px,6vw,88px)}
+.sec>.wrap{width:100%}
+.chapter{min-height:100svh;display:flex;align-items:center}
+.chapter>.wrap{width:100%}
+.sec-in{grid-template-columns:minmax(0,1fr);gap:0}
+.sh-meta{position:static;flex-direction:row;align-items:baseline;gap:20px;flex-wrap:wrap;border-bottom:1px solid var(--rule);padding-bottom:14px;margin-bottom:30px}
+.sh-meta .num{font-size:40px}
+.sh-meta .min{margin-left:auto}
+.sb{max-width:none}
+.sb h2{font-size:clamp(30px,3.6vw,46px);max-width:24em}
+.lead{max-width:44em}
+.split{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.6fr);gap:clamp(28px,4vw,56px);align-items:start}
+.split .lead{font-size:1em;margin-top:18px}
+.split .chart,.split .bars,.split .quad{margin-top:0}
+.split blockquote{font-size:.95em}
+.figs .v{font-style:normal;font-weight:400;font-size:clamp(52px,6.4vw,92px)}
+.figs .v small{font-size:.26em}
+.flow .n{font-style:normal}
+.split .bars>div{padding:5px 0;grid-template-columns:200px minmax(0,1fr) 120px}
+.split .bars .val{font-size:22px}
+.split .bars .val small{display:inline;margin-left:6px}
+.split .quad button{min-height:170px}
+.mx th,.mx td{padding:10px 14px 10px 0}
+.mx table{font-size:15.5px}
+@media (max-width:960px){.split{grid-template-columns:minmax(0,1fr)}.sec,.chapter{min-height:0}.sh-meta .min{margin-left:0}}
+
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="#top">( Tokenization 2030 )</a>
+    <div class="tools">
+      <button id="tocBtn">目錄</button>
+      <button id="themeBtn" aria-label="切換深淺色">明 / 暗</button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+<section class="hero" id="hero">
+  <div class="wm" aria-hidden="true">2030</div>
+  <div class="wrap">
+    <span class="lab">( 報告人 傅溫也 )</span>
+    <h1>代幣化 2030<br><em>Wall Street On-Chain</em></h1>
+    <p class="range">Citi Institute · <i>Citi GPS: Global Perspectives &amp; Solutions</i> (June 2026)</p>
+    <p class="intro">金融資產代幣化正從試點階段邁向實際營運部署。目前全球代幣化資產市場約 170 億美元，Citi Institute 預估 2030 年基本情境達 5.5 兆美元，<strong>成長由公開市場證券帶動，而非私募市場</strong>。</p>
+    <nav class="chips" aria-label="快速跳轉">
+      <a href="#s01"><span class="n">01</span>報告摘要</a>
+      <a href="#s05"><span class="n">05</span>機構參與</a>
+      <a href="#s11"><span class="n">11</span>為何需要代幣化</a>
+      <a href="#s14"><span class="n">14</span>2030 市場規模</a>
+      <a href="#s22"><span class="n">22</span>誰掌控生態系</a>
+      <a href="#s27"><span class="n">27</span>風險</a>
+      <a href="#s31"><span class="n">31</span>結論</a>
+    </nav>
+  </div>
+</section>
+
+<section class="chapter" id="c1" data-range="pp. 6 – 10">
+  <div class="wrap"><div class="big">I.</div><div><span class="lab">Summary</span><h2>摘要與核心論點</h2><p>Summary and Key Takeaways · Uneven Progress, But an Undeniable Shift</p></div></div>
+</section>
+
+<section class="sec" id="s01" data-min="0">
+  <div class="wrap sec-in">
+    <div class="sh-meta"><span class="num">001/</span><span class="lab">( 報告摘要 )</span><span class="pg">pp. 6–7</span></div>
+    <div class="sb">
+      <h2>從試點邁向營運部署</h2>
+      <p class="lead">在多年受制於監理不確定、基礎設施分散與<strong>缺乏鏈上結算貨幣</strong>之後，代幣化的採用正在加速。</p>
+      <div class="figs" style="--n:4;margin-top:36px">
+        <div><span class="v">170<small>億美元</small></span><p>目前全球代幣化資產市場（p. 6）</p></div>
+        <div><span class="v">5.5<small>兆美元</small></span><p>2030 年基本情境；悲觀 2.7 兆、樂觀 8.2 兆（p. 6）</p></div>
+        <div><span class="v">1.9<small>兆美元</small></span><p>2030 年穩定幣規模，基本情境（p. 7）</p></div>
+        <div><span class="v">1.5<small>/ 10</small></span><p>代幣化金融資產在採用曲線上的位置（p. 7，Peter Bain）</p></div>
+      </div>
+      <p class="src">資料來源：Citi Institute；穩定幣預估出自 Citi GPS《Stablecoins 2030 – Web3 to Wall Street》（2025 年 9 月）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec alt" id="s02" data-min="0">
+  <div class="wrap sec-in">
+    <div class="sh-meta"><span class="num">002/</span><span class="lab">( Key Takeaways )</span><span class="pg">p. 7</span></div>
+    <div class="sb">
+      <h2>六大重點</h2>
+      <div class="rows" style="margin-top:28px"><div class="row"><div class="k kn"><span>1</span><span>成長預測</span></div><div class="v">預估 2030 年代幣化資產基本情境 5.5 兆美元，樂觀情境 8 兆美元。公開市場證券與高流動性擔保品——尤其是<strong>美國股票與美國公債</strong>——可能帶動早期採用，並擴大對數位原生投資人的銷售。</div></div><div class="row"><div class="k kn"><span>2</span><span>流動性資產上鏈</span></div><div class="v">數位原生投資人愈來愈期待 24x7 取得金融資產。若 2030 年前 <strong>10% 美國散戶</strong>使用鏈上方案，可能為代幣化公開股票創造約 <strong>2.6 兆美元</strong>需求。</div></div><div class="row"><div class="k kn"><span>3</span><span>機構催化劑</span></div><div class="v">美國存託及結算公司（DTCC）、紐約證券交易所（NYSE）、那斯達克（Nasdaq）開始將代幣化整合進核心平台；隨著試點轉入正式營運，傳統金融機構的採用可能<strong>自 2026 年起加速</strong>。</div></div><div class="row"><div class="k kn"><span>4</span><span>數位貨幣是根本推動因素</span></div><div class="v">金融資產代幣化與代幣化現金相伴而行。受監理的穩定幣與代幣化存款有助建立對鏈上<strong>款券同步交割（DvP）</strong>的信任，提升資本效率並降低結算風險。</div></div><div class="row"><div class="k kn"><span>5</span><span>「結構性統籌者（Structural Orchestrators）」浮現</span></div><div class="v">可程式化、可組合性與垂直整合可能創造新營收池；部分銀行、資產管理公司與穩定幣發行商可能尋求掌控發行、銷售與結算軌道以獲取價值。</div></div><div class="row"><div class="k kn"><span>6</span><span>演進而非革命</span></div><div class="v">轉型將是漸進的，預期有一段「混亂」時期，代幣化與傳統系統並存；<strong>混合模式與鏈上鏈下的互通性</strong>是規模化關鍵。</div></div></div>
+      <p class="src">原文第 1 點寫樂觀情境「$8 trillion」；摘要（p. 6）與 Figure 5（p. 21）為 8.2 兆美元。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s03" data-min="0">
+  <div class="wrap sec-in">
+    <div class="sh-meta"><span class="num">003/</span><span class="lab">( 三股推力 )</span><span class="pg">pp. 6, 8–10</span></div>
+    <div class="sb">
+      <h2>三股推力，但屬演進而非革命</h2>
+      <div class="flow" style="--n:3;margin-top:32px">
+        <div><span class="n">i</span><b>金融市場基礎設施整合代幣化</b><p>DTCC、NYSE、Nasdaq 將代幣化整合進核心的發行、交易與結算流程。</p></div>
+        <div><span class="n">ii</span><b>受監理的鏈上貨幣成長</b><p>穩定幣與代幣化存款，提供早期代幣化欠缺的結算基礎。</p></div>
+        <div><span class="n">iii</span><b>監理明確性提升</b><p>美國「數位資產市場清晰法案（Clarity Act）」持續朝參議院全院表決推進。</p></div>
+      </div>
+      <p class="lead">報告不預期從傳統市場突然翻轉為完全代幣化的市場；短期以<strong>混合模式</strong>為主，效率效益實現前會先帶來營運複雜性。</p>
+      <div class="rows" style="margin-top:28px"><div class="row"><div class="k">鏈上金融</div><div class="v">代幣化資產與鏈上貨幣的匯流構成未來金融的基礎：結算、擔保品管理與流動性以<strong>原子結算</strong>為基礎，即時且跨境運作。原子結算指從達成交易協議到所有權交換之間沒有時間落差（p. 8，腳註 3）。</div></div><div class="row"><div class="k">機構的策略</div><div class="v">機構將在受監理框架與既有客戶關係內，大規模整合發行、交易與結算，因為掌控這些層級可帶動其在交易生命週期中取得更大占比。（p. 9）</div></div><div class="row"><div class="k">規模化的前提</div><div class="v">互通性、共同標準、監理一致性、可信的數位身分框架，以及複雜生態系內的協調，這些都需要時間；專業的鏈上原生業者也將爭取市占。（p. 9）</div></div></div>
+      <blockquote>金融資產代幣化不只是技術；它正在為數位原生世代打開華爾街的大門。<cite>Artem Korenyuk · Citi Client Business Development · p. 9</cite></blockquote>
+      <blockquote>我們並非一夜之間就全面自動化。一開始是並行系統，道路變寬，分出自動化與傳統車道，在匯流之前增加了成本與複雜性。<cite>Blue Macellari · T. Rowe Price · p. 10（E-ZPass 收費站比喻）</cite></blockquote>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="c2" data-range="pp. 10 – 18">
+  <div class="wrap"><div class="big">II.</div><div><span class="lab">Towards Operational Reality</span><h2>為何是現在</h2><p>定義、五項催化因素與代幣化的效益　原文 Figure 1–3</p></div></div>
+</section>
+
+<section class="sec" id="s04" data-min="0">
+  <div class="wrap sec-in">
+    <div class="sh-meta"><span class="num">004/</span><span class="lab">( 定義 )</span><span class="pg">p. 11</span></div>
+    <div class="sb">
+      <h2>什麼是代幣化</h2>
+      <p class="lead">將資產的所有權、權利或請求權，以<strong>記錄在區塊鏈或分散式帳本上的代幣</strong>加以數位表彰。</p>
+      <div class="flow" style="--n:4;margin-top:32px">
+        <div><span class="n">1</span><b>兩種形式</b><p>既有資產的鏈上表彰，或直接在分散式帳本上原生發行的新資產。</p></div>
+        <div><span class="n">2</span><b>代幣是程式碼</b><p>內嵌資產屬性、所有權、交易紀錄與移轉規則，形成單一、共享的真實資料來源。</p></div>
+        <div><span class="n">3</span><b>適用範圍廣</b><p>股票、債券、基金、存款，以及不動產、私募信貸、基礎建設，甚至智慧財產權或碳權。</p></div>
+        <div><span class="n">4</span><b>可程式化</b><p>透過智能合約自動執行票息支付、法遵檢查、擔保品管理與公司行動。</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec alt" id="s05" data-min="0">
+  <div class="wrap sec-in">
+    <div class="sh-meta"><span class="num">005/</span><span class="lab">( 機構參與 )</span><span class="pg">pp. 11–12</span></div>
+    <div class="sb">
+      <h2>1. 機構參與增加：DTCC、NYSE、Nasdaq 將代幣化整合進核心軌道</h2>
+      <div class="rows" style="margin-top:28px">
+        <div class="row"><div class="k">美國存託及結算公司<br><span class="note">DTCC</span></div><div class="v">2025 年底取得監理許可，<strong>2026 年底啟動三年試點</strong>；範圍為股票、ETF 與美國公債，保留既有法律所有權與投資人保障。</div></div>
+        <div class="row"><div class="k">紐約證券交易所<br><span class="note">NYSE</span></div><div class="v">計畫 2026 年底前推出代幣化證券平台（須經核准）：美國上市股票與 ETF <strong>24x7 交易</strong>、近即時結算、以穩定幣撥付資金。</div></div>
+        <div class="row"><div class="k">那斯達克<br><span class="note">Nasdaq</span></div><div class="v">已取得 SEC 核准，部分股票與 ETF 得以代幣化形式發行、交易與結算，沿用既有交易後基礎設施。</div></div>
+      </div>
+      <p class="note" style="margin-top:18px">這些機構不是推廣區塊鏈的加密原生公司，而是最古老、規模最大的金融機構；它們將代幣化整合進核心軌道，而非另建平行系統（p. 12）。</p>
+      <blockquote>你正在看到美國金融實力與全球準備貨幣的全部份量大規模移往鏈上。當 DTCC 與 NYSE 將代幣化嵌入資本市場，這標誌著一個轉捩點。<cite>David Cunningham · Consensys · p. 12</cite></blockquote>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s06" data-min="0">
+  <div class="wrap sec-in">
+    <div class="sh-meta"><span class="num">006/</span><span class="lab">( 鏈上貨幣 )</span><span class="pg">p. 12</span></div>
+    <div class="sb">
+      <h2>2. 鏈上貨幣：補上早期代幣化欠缺的結算基礎</h2>
+      <p class="lead">早期代幣化須依賴法幣軌道結算，限制效率並帶來營運摩擦；隨著穩定幣獲得更廣泛接受並整合進金融流程，<strong>情況正在改變</strong>。</p>
+      <div class="figs" style="--n:1;margin-top:32px">
+        <div><span class="v">1.9<small>兆美元</small></span><p>2030 年穩定幣發行價值預測（Citi GPS《Stablecoins 2030》）；大型銀行正開發的代幣化存款基礎設施，規模可能更大。</p></div>
+      </div>
+      <div class="rows" style="margin-top:28px">
+        <div class="row"><div class="k">美國</div><div class="v">鏈上貨幣將是穩定幣與代幣化存款的組合。</div></div>
+        <div class="row"><div class="k">歐洲、印度、中國大陸</div><div class="v">數位貨幣政策重點將是 <strong>CBDC 與代幣化存款</strong>，而非穩定幣。</div></div>
+      </div>
+      <p class="note" style="margin-top:16px">穩定幣與代幣化存款並存，可實現無縫結算，提供代幣化證券擴大規模所需的流動性基礎，促成原子化 DvP 並支持市場持續運作（p. 12）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec alt" id="s07" data-min="0">
+  <div class="wrap sec-in">
+    <div class="sh-meta"><span class="num">007/</span><span class="lab">( Fig. 1 )</span><span class="pg">p. 13</span></div>
+    <div class="sb">
+      <h2>3. 監理明確性提升：但規則分歧是雙面刃</h2>
+      <p class="lead">更明確、更協調的監理框架正強化機構採用的法律基礎；但各地規則分歧可能<strong>造成市場分裂、增加法遵成本</strong>，並削減代幣化所承諾的部分效率。</p>
+      <h3>Figure 1　主要司法管轄區的監理發展</h3>
+      <div class="tabs" role="tablist" data-tabs="t5">
+        <button role="tab" aria-selected="true" data-k="0">美國</button>
+        <button role="tab" aria-selected="false" data-k="1">歐洲</button>
+        <button role="tab" aria-selected="false" data-k="2">英國</button>
+        <button role="tab" aria-selected="false" data-k="3">亞洲</button>
+      </div>
+      <div class="panel" id="t5"></div>
+      <p class="src">資料來源：Citi Institute（p. 13）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s08" data-min="0">
+  <div class="wrap sec-in">
+    <div class="sh-meta"><span class="num">008/</span><span class="lab">( 散戶取用 )</span><span class="pg">p. 14</span></div>
+    <div class="sb">
+      <h2>4. 散戶取用擴大：需求仍主要來自加密原生用戶</h2>
+      <p class="lead">散戶券商正協助提高對鏈上證券的認識，例如數位券商已為歐盟客戶推出<strong>美國股票與 ETF 的代幣化表彰</strong>。</p>
+      <p>這些發展正形塑投資人對碎股參與、延長交易時段與近乎連續流動性的期待；DTCC、NYSE 與 Nasdaq 的進展也契合這個更廣泛的趨勢（p. 14）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec alt" id="s09" data-min="0">
+  <div class="wrap sec-in">
+    <div class="sh-meta"><span class="num">009/</span><span class="lab">( 基礎設施 )</span><span class="pg">p. 14</span></div>
+    <div class="sb">
+      <h2>5. 金融市場基礎設施日趨成熟：但仍在進行中</h2>
+      <p class="lead">跨網路互通性持續推進，對跨平台資產移動至關重要；DTCC 進軍數位資產保管、清算與資產移動，NYSE 朝連續交易與近即時結算邁進，<strong>開始奠定基礎</strong>。</p>
+      <p>本報告的核心主題：代幣化的規模化取決於<strong>數位原生貨幣</strong>與<strong>可互通的基礎設施</strong>（p. 14）。</p>
+      <blockquote>2026 年，在監理明確性與日漸成熟的金融市場基礎設施推動下，代幣化公開股票與其他流動性資產的動能正在加速。交易所、券商與金融科技平台正匯聚於 24x7 的區塊鏈基礎設施。<cite>Solomon Tesfaye · Aptos Labs · p. 14</cite></blockquote>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s10" data-min="0">
+  <div class="wrap sec-in">
+    <div class="sh-meta"><span class="num">010/</span><span class="lab">( 專訪 T. Rowe Price )</span><span class="pg">p. 15</span></div>
+    <div class="sb">
+      <h2>資產管理公司觀點：用途、障礙與採用動力</h2>
+      <p class="date">Blue Macellari · Head of Digital Asset Strategy, T. Rowe Price</p>
+      <div class="tabs" role="tablist" data-st="trp" style="margin-top:28px"><button role="tab" aria-selected="true" data-k="0">代幣化歷程</button><button role="tab" aria-selected="false" data-k="1">用途與策略</button><button role="tab" aria-selected="false" data-k="2">障礙與動力</button></div><div class="panel" data-stp="trp"><div><p class="lead" style="margin-top:0"><b>問</b>　您如何看待代幣化的歷程？實現完整效益缺少的是哪一塊？</p><p><b>答</b>　代幣化是循序漸進的旅程：先把既有產品搬上鏈，作為一層效率疊加，再演進為由可程式化與大規模客製化驅動的根本轉型。關鍵前提是建立<strong>廣泛的代幣化證券庫</strong>；若基金底層持股仍為傳統形式，代幣化基金的效益仍然有限。</p><p class="src">p. 15</p></div><div hidden><p class="lead" style="margin-top:0"><b>問</b>　主要用途與偏好的實作策略為何？</p><p><b>答</b>　對大型多元化資產管理公司而言，最有意思的用途之一是<strong>多重資產與目標日期基金</strong>投資組合管理的自動化，可簡化極其繁重的再平衡與產品建立流程。實作上，代幣化日益被視為商品化能力；與外部供應商合作可保有彈性，避免被綁定在可能不符新興業界標準的專有系統。</p><p class="src">p. 15</p></div><div hidden><p class="lead" style="margin-top:0"><b>問</b>　大規模採用的障礙為何？採用將如何被推動？</p><p><b>答</b>　三大障礙：① 改造舊有基礎設施不如在鏈上原生建置有效率；② 缺乏明確且廣受接受的互通性業界標準；③ 銷售缺口，代幣化產品尚未觸及主流、非加密原生客戶。近期採用不太可能由客戶需求推動，而是由<strong>中介機構與銷售平台的成本壓力</strong>推動。</p><p class="src">p. 15</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec alt" id="s11" data-min="0">
+  <div class="wrap sec-in">
+    <div class="sh-meta"><span class="num">011/</span><span class="lab">( Fig. 2 )</span><span class="pg">pp. 16–17</span></div>
+    <div class="sb">
+      <div class="split">
+        <div>
+          <h2>2025 年 51% 受訪者認為 DLT 將影響交易後處理成本</h2>
+          <p class="lead">現有交易後與結算模式資本密集、營運複雜。Citi 對 537 位市場參與者的調查中，<strong>交易後處理成本</strong>連續三年居首（32% → 48% → 51%）。</p>
+          <div class="ctrl" style="margin-top:22px"><div class="legend" id="f2leg"></div></div>
+          <p class="src">Figure 2（受訪者 %）。問題：DLT 市場結構在未來三年可能對下列變數產生多大影響？資料來源：Citi Securities Services Evolution 2025 Whitepaper（p. 16）。「新產品營收」原圖無 2023 年數值。</p>
+        </div>
+        <div class="chart" id="f2"></div>
+      </div>
+      <div class="flow" style="--n:3;margin-top:36px"><div><span class="n">i</span><b>全天候市場</b><p>投資人期待連續交易、即時結算與以錢包無縫取用；早期採用仍集中於<strong>擔保品與流動性管理</strong>。</p></div><div><span class="n">ii</span><b>低流動性資產</b><p>可擴大私募股權、基礎建設與不動產的取用並釋放流動性；碎片化持有與近乎連續的結算可擴大參與。</p></div><div><span class="n">iii</span><b>次級效益</b><p>新營收模式、擔保品與資產負債表的有效運用，並逐步形成更具韌性的金融體系架構。</p></div></div>
+      <blockquote>在機構層面，我們看到代幣化規模化的早期證據，特別是在附買回與擔保品領域。但更廣泛的採用將取決於流動性、參與度，以及更一致的基礎設施與監理。<cite>Germán Soto Sanchez · Broadridge · p. 17</cite></blockquote>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s12" data-min="0">
+  <div class="wrap sec-in">
+    <div class="sh-meta"><span class="num">012/</span><span class="lab">( Fig. 3 )</span><span class="pg">p. 18</span></div>
+    <div class="sb">
+      <h2>六類參與者、十二項核心效益</h2>
+      <p class="lead">原文 Figure 3 列出六類參與者各兩項核心效益。</p>
+      <div class="tabs" role="tablist" data-tabs="t7" style="margin-top:28px">
+        <button role="tab" aria-selected="true" data-k="0">發行人</button>
+        <button role="tab" aria-selected="false" data-k="1">承銷商／銀行</button>
+        <button role="tab" aria-selected="false" data-k="2">交易場所</button>
+        <button role="tab" aria-selected="false" data-k="3">集保與保管</button>
+        <button role="tab" aria-selected="false" data-k="4">資產管理</button>
+        <button role="tab" aria-selected="false" data-k="5">終端投資人</button>
+      </div>
+      <div class="panel" id="t7"></div>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="c3" data-range="pp. 19 – 23">
+  <div class="wrap"><div class="big">III.</div><div><span class="lab">How Big is the Market?</span><h2>市場規模</h2><p>原文 Figure 4–5</p></div></div>
+</section>
+
+<section class="sec" id="s13" data-min="0">
+  <div class="wrap sec-in">
+    <div class="sh-meta"><span class="num">013/</span><span class="lab">( Fig. 4 )</span><span class="pg">pp. 19–20</span></div>
+    <div class="sb">
+      <div class="split">
+        <div>
+          <h2>第三方預測從 1 兆到 18.9 兆美元不等</h2>
+          <p class="lead">保守估計 2030 年約 1–2 兆美元，樂觀預測達數十兆美元；<strong>多數估計集中在 2030–2033 年約 10 兆美元</strong>。</p>
+          <p>貝萊德執行長 Larry Fink 與營運長 Rob Goldstein 將代幣化目前的階段比作 <strong>1996 年的早期網際網路</strong>（p. 19）。技術日趨成熟、規則陸續到位，但組織層面的基礎設施仍在建構中。</p>
+          <blockquote>代幣化在採用曲線上還非常早期……以十分計大概一、兩分。<cite>Peter Bain · Blockstream · p. 19</cite></blockquote>
+          <p class="src">Figure 4（兆美元）。資料來源：Company Reports（p. 20）。最下一列為本報告估計（Figure 5，p. 21），非 Figure 4 原有項目。</p>
+        </div>
+        <div class="chart" id="f4"></div>
+      </div>
+      <blockquote>代幣化的規模化路徑原則上很簡單：以更低成本帶來更好報酬。做到這一點，2030 年達到 1–5 兆美元的市場是合理的，而節奏將由監理形塑。<cite>Adi Ben-Ari · Applied Blockchain · p. 19</cite></blockquote>
+    </div>
+  </div>
+</section>
+
+<section class="sec alt" id="s14" data-min="0">
+  <div class="wrap sec-in">
+    <div class="sh-meta"><span class="num">014/</span><span class="lab">( Fig. 5 )</span><span class="pg">pp. 20–21</span></div>
+    <div class="sb">
+      <div class="split">
+        <div>
+          <h2>基本情境 5.5 兆美元，公開股票占 3.6 兆</h2>
+          <p class="lead">整體規模與 2023 年估計（4–5 兆美元）相近，但組成改變：<strong>公開市場證券與高流動性擔保工具</strong>貢獻更大，私募市場擴張較漸進（p. 20）。</p>
+          <div class="ctrl" style="margin-top:22px"><div class="seg" id="f5seg">
+            <button aria-pressed="false" data-s="0">悲觀 0.5×</button><button aria-pressed="true" data-s="1">基本</button><button aria-pressed="false" data-s="2">樂觀 1.5×</button>
+          </div></div>
+          <p class="verdict" id="f5v"></p>
+          <p class="src">Figure 5（兆美元；數值旁為假設代幣化比率；2030 年總市場 TAM 為 392 兆美元）。資料來源：Citi Institute（p. 21）。各列為原表四捨五入值。</p>
+        </div>
+        <div class="bars" id="f5"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s15" data-min="0">
+  <div class="wrap sec-in">
+    <div class="sh-meta"><span class="num">015/</span><span class="lab">( 各資產類別假設 )</span><span class="pg">pp. 21–23</span></div>
+    <div class="sb">
+      <h2>各資產類別的代幣化假設</h2>
+      <p class="lead">代幣化不是魔杖——<strong>底層資產本身必須有需求</strong>；美國公開股票市場已證明擁有全球需求（p. 20）。</p>
+      <div class="tabs" role="tablist" data-st="asset" style="margin-top:28px"><button role="tab" aria-selected="true" data-k="0">公開固定收益</button><button role="tab" aria-selected="false" data-k="1">公開股票</button><button role="tab" aria-selected="false" data-k="2">私募信貸與股權</button><button role="tab" aria-selected="false" data-k="3">不動產基金</button></div><div class="panel" data-stp="asset"><div><div class="rows" style="margin-top:28px"><div class="row"><div class="k">假設</div><div class="v">2030 年美國國庫券滲透率 <strong>10%</strong>、MMF <strong>5%</strong>。</div></div><div class="row"><div class="k">國庫券</div><div class="v">流動性深、廣泛作為擔保品、標準化，且在附買回與流動性市場居核心；《Stablecoins 2030》估計穩定幣成長可能為美債創造約 1 兆美元增量需求，其中愈來愈多可能轉向代幣化公債與鏈上擔保結構。</div></div><div class="row"><div class="k">MMF</div><div class="v">大型美國資產管理公司已推出代幣化產品；但仰賴基金架構，營運與監理較直接代幣化公債複雜，2020／2023 年流動性壓力後的監理審查可能減緩採用。</div></div><div class="row"><div class="k">限制</div><div class="v">代幣化與碎片化不保證流動性，也不會創造造市商、活絡交易需求或深厚的次級市場。</div></div></div><p class="src">pp. 21–22</p></div><div hidden><div class="rows" style="margin-top:28px"><div class="row"><div class="k">假設</div><div class="v">2030 年約 <strong>3%</strong> 美國公開股票代幣化，起初主要發生在取用與銷售層；美國以外約 1%。</div></div><div class="row"><div class="k">散戶基礎</div><div class="v">2025 年散戶交易約占市場活動 20–25%，2025 年 4 月等波動期間約 35%；假設其中約 10% 逐步轉向代幣化銷售模式，反映千禧世代與 Z 世代的影響力。</div></div><div class="row"><div class="k">審慎之處</div><div class="v">年長世代不一定期待 24/7 便利，故公開股票基本情境僅約 2%；機構股票代幣化可能取決於許可制鏈、互通標準與聯盟主導的市場結構。</div></div></div><blockquote>到 2030 年，至少在某些市場，你可能會看到 50% 的公開股票被代幣化。推動採用的是便利性，而不只是速度。<cite>Rob de Rozario · Alphaparty Capital · p. 22</cite></blockquote><p class="src">p. 22</p></div><div hidden><div class="rows" style="margin-top:28px"><div class="row"><div class="k">假設</div><div class="v">2030 年全球各約 <strong>1,000 億美元</strong>。</div></div><div class="row"><div class="k">私募信貸</div><div class="v">交易、法律文件與契約條款較標準化；產生收益且常有資產擔保，較適合智能合約。</div></div><div class="row"><div class="k">私募股權與創投</div><div class="v">持有期長、報酬的 J 曲線效應、次級交易意願較低，較難代幣化。</div></div><div class="row"><div class="k">限制</div><div class="v">代幣化無法改變底層流動性特性或長天期性質；目前活動集中在少數公司與交易。</div></div></div><p class="src">p. 23</p></div><div hidden><div class="rows" style="margin-top:28px"><div class="row"><div class="k">假設</div><div class="v">2030 年約 <strong>2,000 億美元</strong>，約為 17 兆美元不動產基金市場的 1%。</div></div><div class="row"><div class="k">現況</div><div class="v">目前全球約 1.65 億美元；自低基期起，2024 年成長約 50 倍、2025 年再 6 倍。</div></div><div class="row"><div class="k">成長假設</div><div class="v">2025–2030 年平均每年接近 4 倍。</div></div></div><blockquote>代幣化資產需要現金與流動性有效率地移動才能大規模運作，因此鏈上支付基礎設施是更廣泛代幣化的根本推動因素。<cite>Ryan Rugg · Citi Services · p. 23</cite></blockquote><p class="src">p. 23</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="c4" data-range="pp. 24 – 27">
+  <div class="wrap"><div class="big">IV.</div><div><span class="lab">Why Tokenization Lagged</span><h2>過去為何落後</h2><p>三項結構性障礙與私募市場的經驗</p></div></div>
+</section>
+
+<section class="sec" id="s16" data-min="0">
+  <div class="wrap sec-in">
+    <div class="sh-meta"><span class="num">016/</span><span class="lab">( 三大障礙 )</span><span class="pg">pp. 24–26</span></div>
+    <div class="sb">
+      <h2>過去卡在原生發行、次級流動性與跨鏈互通</h2>
+      <div style="margin-top:28px"><details class="acc" open><summary><span class="k">1　缺乏原生發行</span><span class="v">端到端生命週期支援不足</span></summary><div class="body">「雞生蛋」問題：早期多為既有鏈下資產建立數位表彰，未能取得完整效率。<br>• <b>基礎設施不完整</b>：缺乏從發行、配銷、公司行動（配息、分割、投票）到贖回或到期的完整支援。<br>• <b>缺乏鏈上結算資產</b>：沒有 CBDC 或廣泛採用的銀行等級存款代幣，最終結算常須回到鏈下支付軌道。<br>• <b>監理不確定</b>：數位證券的法律地位、揭露要求與網路參與者責任不明。（p. 24）</div></details><details class="acc"><summary><span class="k">2　次級市場流動性不足</span><span class="v">OTC 為主、門檻高</span></summary><div class="body">• <b>交易分散且以店頭（OTC）為主</b>：缺乏中央限價委託簿，造市誘因不足。<br>• <b>進入門檻高</b>：最低投資門檻高，取用常限於機構或合格投資人。<br>• <b>監理與技術障礙</b>：跨境交易與以數位資產作擔保品受限；ESMA 指出缺乏標準化可能阻礙次級市場；多處掛牌成本高。（p. 25）</div></details><details class="acc"><summary><span class="k">3　跨鏈互通性挑戰</span><span class="v">72 種帳本形成「數位孤島」</span></summary><div class="body">截至 2025 年 5 月，金融機構已採用至少 72 種分散式或可程式化帳本。業界正匯聚於較少的網路與互通方案，並改善跨鏈橋安全、降低蜜罐攻擊風險；例如 2023 年 ANZ 與 Chainlink 以 CCIP 連接私有許可制鏈與以太坊等公有網路。（p. 26）</div></details></div>
+      <blockquote>代幣化已從 2018 年的後台效率故事，轉變為 2026 年的前台成長機會。更有利的美國監理環境，加上 AI 的進步與更強的股市興趣，加速了這股動能。<cite>Ajit Tripathi · Asango Limited · p. 25</cite></blockquote>
+    </div>
+  </div>
+</section>
+
+<section class="sec alt" id="s17" data-min="0">
+  <div class="wrap sec-in">
+    <div class="sh-meta"><span class="num">017/</span><span class="lab">( 私募市場 )</span><span class="pg">pp. 26–27</span></div>
+    <div class="sb">
+      <h2>私募市場：理論上適合，迄今採用緩慢</h2>
+      <div class="flow" style="--n:2;margin-top:32px">
+        <div><span class="n">+</span><b>為何被認為天生適合</b><p>交易緩慢、文件繁重、資料分散；智能合約可自動化法遵檢查、資本催繳與分配；資料可受保護並受控分享；可透過財富管理通路擴大取用；可支持新產品結構，如取得收入流（權利金）或以資產作擔保品。</p></div>
+        <div><span class="n">−</span><b>為何迄今緩慢</b><p>Hamilton Lane、KKR、Apollo 的代幣化聯接基金僅占極小比例；監理與合格投資人要求限制參與；投資人仰賴顧問，散戶對許多私募資產仍在監理範圍之外；交易大且集中；半流動性基金贖回受限，次級流動性與價格發現有限。</p></div>
+      </div>
+      <div class="figs" style="--n:2;margin-top:32px">
+        <div><span class="v">20<small>億美元</small></span><p>代幣化信貸資產總額 50 億美元中的資產擔保信貸（p. 27）</p></div>
+        <div><span class="v">7<small>億美元</small></span><p>企業信貸，接近 7 億美元（p. 27）</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="c5" data-range="pp. 28 – 45">
+  <div class="wrap"><div class="big">V.</div><div><span class="lab">Implications for Capital Markets</span><h2>對資本市場的影響</h2><p>市場結構、控制點、基礎設施與風險　原文 Figure 6–7</p></div></div>
+</section>
+
+<section class="sec" id="s18" data-min="0">
+  <div class="wrap sec-in">
+    <div class="sh-meta"><span class="num">018/</span><span class="lab">( 市場結構 )</span><span class="pg">pp. 28–30</span></div>
+    <div class="sb">
+      <h2>核心功能不會消失，價值會在各層重新分配</h2>
+      <p class="lead">效益不會立即顯現；焦點將集中在發行與結算軌道的掌控（p. 28）。代幣化不太可能消除核心市場功能，但可能改變其<strong>提供、連結與定價的方式</strong>。</p>
+      <div style="margin-top:28px">
+        <details class="acc" open><summary><span class="k">降低資金成本</span><span class="v">短期伴隨分散化</span></summary><div class="body">共享帳本壓縮交易後層級；每年發行 10 億美元債券的發行人，鏈上發行約可節省 200–300 萬美元（GFMA），亦有研究指出交易成本約降 24%（Roland Berger）。完全去中介化不太可能。（p. 29）</div></details>
+        <details class="acc"><summary><span class="k">資產換資產</span><span class="v">減少對現金作為中介的依賴</span></summary><div class="body">擔保品互換、證券換證券與原子執行的多資產交易。（p. 30）</div></details>
+        <details class="acc"><summary><span class="k">費用壓縮與新營收池</span><span class="v">價值重新分配，而非單純減少</span></summary><div class="body">處理與中介費用池可能壓縮；代幣發行與結構設計、擔保品最適化、數據分析、智能合約生命週期服務出現新機會。（p. 30）</div></details>
+        <details class="acc"><summary><span class="k">垂直整合</span><span class="v">控制點轉向平台營運者</span></summary><div class="body">發行、交易、結算與保管更緊密整合；但不代表封閉系統，互通性仍至關重要。（p. 30）</div></details>
+        <details class="acc"><summary><span class="k">結算資產作為錨點</span><span class="v">穩定幣、銀行代幣或 CBDC</span></summary><div class="body">機構可能讓發行與交易配合其信任且能大規模取用的結算軌道。（p. 30）</div></details>
+        <details class="acc"><summary><span class="k">即時擔保品管理</span><span class="v">日內附買回按分鐘計息</span></summary><div class="body">擔保品即時調度，支持日內融資與動態定價。（p. 30）</div></details>
+      </div>
+      <blockquote>代幣化不只是技術升級，而是一種市場結構的改變，重新設計了取用、銷售與透明度。<cite>Matthew Blumenfeld · PwC · p. 29</cite></blockquote>
+    </div>
+  </div>
+</section>
+
+<section class="sec alt" id="s19" data-min="0">
+  <div class="wrap sec-in">
+    <div class="sh-meta"><span class="num">019/</span><span class="lab">( 混合現實 )</span><span class="pg">p. 31</span></div>
+    <div class="sb">
+      <h2>規模化之前，是一段混合現實</h2>
+      <div class="rows" style="margin-top:28px"><div class="row"><div class="k">流動性與互通性</div><div class="v">早期市場分散在平台、協議與流動性池，削弱網路效應；早期區塊鏈債券多為孤立交易，投資人須為單筆交易在新平台開戶。</div></div><div class="row"><div class="k">務實路徑：混合模式</div><div class="v"><strong>數位原生票據（DNN）</strong>將數位發行與既有交易後結算軌道結合，不必把整套市場架構搬上鏈。</div></div><div class="row"><div class="k">互通性的真正意義</div><div class="v">不只是連接區塊鏈，而是把代幣化資產與既有保管機構、交易所、結算系統、作業流程與流動性池連結。</div></div><div class="row"><div class="k">混合複雜性</div><div class="v">資產、現金與紀錄分散在舊有系統、私有帳本與公有區塊鏈；所有權、責任與跨鏈故障等法律問題尚未解決。採用<strong>較取決於管理此複雜性的能力</strong>，而非技術能力。</div></div><div class="row"><div class="k">人才與營運模式</div><div class="v">需結合傳統資本市場與數位資產能力（工程、產品、風險、法遵）；在既有機構內整合這些技能，可能與技術本身一樣具挑戰性。</div></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s20" data-min="0">
+  <div class="wrap sec-in">
+    <div class="sh-meta"><span class="num">020/</span><span class="lab">( 專訪 Brevan Howard )</span><span class="pg">pp. 32–33</span></div>
+    <div class="sb">
+      <h2>市場結構變革的關鍵推動因素</h2>
+      <p class="date">Chris Rayner-Cook · Chief Investment Officer, Brevan Howard Digital</p>
+      <div class="tabs" role="tablist" data-st="bh" style="margin-top:28px"><button role="tab" aria-selected="true" data-k="0">殺手級用途</button><button role="tab" aria-selected="false" data-k="1">最大瓶頸</button><button role="tab" aria-selected="false" data-k="2">最後一哩</button></div><div class="panel" data-stp="bh"><div><p class="lead" style="margin-top:0"><b>問</b>　什麼「殺手級用途」會迫使數兆美元傳統資產移往鏈上？</p><p><b>答</b>　<strong>資本效率。</strong>代幣化帶來原子結算，而不只是更快的結算；單靠 T+0 只能壓縮時程，只要指令與付款仍是分開的步驟，就仍有順序風險。代幣化消除迫使機構持有大量資本緩衝的交易對手風險；可程式化則決定釋放出的資本能透過自動化擔保品管理、即時再平衡與條件式結算邏輯多有效率地重新配置。</p><p class="src">p. 32</p></div><div hidden><p class="lead" style="margin-top:0"><b>問</b>　通用數位身分標準、可擴展且受監理的結算資產、安全的互通協議——哪一層是當前最大瓶頸？</p><p><b>答</b>　<strong>通用數位身分標準，尤其與隱私結合時。</strong>受監理機構的關鍵限制在於知道交易另一端是誰（KYC、制裁名單）；公有鏈與許多 DeFi 應用尚未完全滿足。這有雞生蛋困境；許可制網路解決法遵但犧牲去中心化，零知識證明等技術仍在發展。在身分、法遵與隱私取得平衡前，大規模機構參與仍將受限於監理而非技術。</p><p class="src">pp. 32–33</p></div><div hidden><p class="lead" style="margin-top:0"><b>問</b>　如何透過代幣化解決觸及全球投資人的「最後一哩」？</p><p><b>答</b>　主要瓶頸<strong>不是技術，而是監理與投資人保護框架</strong>；另類投資取用受限多因適合度考量。代幣化可改善較標準化另類投資（如風險特性熟知的不動產或信貸基金）的次級流動性，但會逐步發展。新投資人可透過與數位原生平台合作或直接面向消費者的通路取得管道，既有投資人則受益於較低營運成本；與監理機關合作是關鍵。</p><p class="src">p. 33</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec alt" id="s21" data-min="0">
+  <div class="wrap sec-in">
+    <div class="sh-meta"><span class="num">021/</span><span class="lab">( 結構性優勢 )</span><span class="pg">p. 34</span></div>
+    <div class="sb">
+      <h2>整合發行與結算軌道者的四項結構性優勢</h2>
+      <p class="lead">隨營運摩擦降低，焦點集中在兩個控制點：<strong>資產發行與銷售</strong>，以及<strong>結算用的貨幣軌道</strong>。</p>
+      <div class="flow" style="--n:4;margin-top:32px"><div><span class="n">1</span><b>交易循環內部化</b><p>從資產創設、發行、交易、結算、保管到擔保品管理，在統一生態系內完成，減少對外部中介的依賴。</p></div><div><span class="n">2</span><b>更大的經濟份額</b><p>資產端：承銷、結構設計與管理費；貨幣端：準備金收益、浮存金、支付與融資收入。</p></div><div><span class="n">3</span><b>交叉補貼</b><p>壓低交易或結算費用以吸引發行與客戶流量，獲利轉向保管、融資或資產負債表業務，類似亞洲科技平台的 everything app 模式。</p></div><div><span class="n">4</span><b>定義標準</b><p>影響互通框架、擔保品適格性與智能合約設計，左右哪些資產取得流動性、哪些軌道成為預設基礎設施。</p></div></div>
+      <p class="note" style="margin-top:16px">這些優勢取決於網路採用與監理一致性（p. 34）。</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s22" data-min="0">
+  <div class="wrap sec-in">
+    <div class="sh-meta"><span class="num">022/</span><span class="lab">( Fig. 6 )</span><span class="pg">pp. 35–36</span></div>
+    <div class="sb">
+      <div class="split">
+        <div>
+          <h2>同時掌控發行與結算者，成為「結構性統籌者」</h2>
+          <p class="lead">兩個結構性控制點：<strong>資產發行與銷售</strong>，以及<strong>結算用的貨幣軌道</strong>。點選象限查看說明。</p>
+          <div class="cap" id="f6cap"></div>
+          <p class="src">Figure 6. Who controls the ecosystem in a tokenized market? 資料來源：Citi Institute（p. 35）。</p>
+        </div>
+        <div class="quad" id="f6"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec alt" id="s23" data-min="0">
+  <div class="wrap sec-in">
+    <div class="sh-meta"><span class="num">023/</span><span class="lab">( 專訪 Securitize )</span><span class="pg">pp. 37–38</span></div>
+    <div class="sb">
+      <h2>效用與銷售是採用的驅動力</h2>
+      <p class="date">Suzy Singh（Deputy COO）與 Giang Bui（Head of Issuer Growth）· Securitize</p>
+      <div class="tabs" role="tablist" data-st="sec" style="margin-top:28px"><button role="tab" aria-selected="true" data-k="0">關鍵基礎設施</button><button role="tab" aria-selected="false" data-k="1">主要挑戰</button><button role="tab" aria-selected="false" data-k="2">營收模式</button><button role="tab" aria-selected="false" data-k="3">十年後</button></div><div class="panel" data-stp="sec"><div><p class="lead" style="margin-top:0"><b>問</b>　除了把資產代幣化，最關鍵的基礎設施是什麼？</p><p><b>答</b>　代幣化本身是容易的部分，技術已經證實。重點在上鏈之後的<strong>效用與銷售</strong>，否則代幣化只是靜態的所有權紀錄。代幣必須可用而非只被持有，例如作為擔保品、整合進現金或財資管理、建立新交易策略。銷售更難，且因資產類別而異：須在擴大取用時維持法遵，確保只有適格投資人能持有。</p><p class="src">p. 37</p></div><div hidden><p class="lead" style="margin-top:0"><b>問</b>　投資人與發行人應注意哪些主要挑戰？</p><p><b>答</b>　<strong>流動性。</strong>代幣化不改變資產底層的流動性特性；公債較易擴大，私募信貸或私募股權仍受結構限制。代幣化可擴大投資人基礎，但<strong>無法製造流動性</strong>；重點轉向建立次級市場與交易基礎設施，包括與傳統交易場所合作。</p><p class="src">p. 37</p></div><div hidden><p class="lead" style="margin-top:0"><b>問</b>　隨著資產上鏈，營收模式可能如何演變？</p><p><b>答</b>　結算即時化、市場轉向 24x7 後，與結算週期及中介流程相關的營收可能萎縮；同時新的效用與取用形式正在出現。業者開始探索如何適應更全球化、全天候的環境，但次級交易與變現機制仍在發展。</p><p class="src">p. 38</p></div><div hidden><p class="lead" style="margin-top:0"><b>問</b>　十年後的市場會是什麼樣子？</p><p><b>答</b>　傳統與代幣化市場共同運作的<strong>混合體系</strong>；目標是整合而非取代既有基礎設施。監理明確與基礎設施成熟將改善互通性，擴大參與，走向更互聯、更有效率的全球市場。</p><p class="src">p. 38</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s24" data-min="0">
+  <div class="wrap sec-in">
+    <div class="sh-meta"><span class="num">024/</span><span class="lab">( 客群採用路徑 )</span><span class="pg">pp. 38–40</span></div>
+    <div class="sb">
+      <h2>採用將由經濟效益而非技術驅動</h2>
+      <p class="lead">主要限制不是技術而是投資人採用；定價、收益、流動性與風險等<strong>經濟理由</strong>才是投資人的主要考量（p. 40）。</p>
+      <div class="flow" style="--n:3;margin-top:32px"><div><span class="n">A</span><b>機構：信任與規模</b><p>偏好熟悉且受監理的交易對手；代幣化疊加在既有關係上而非取而代之；不太可能遷移到帶來平行流程的分散或獨立平台。（p. 38）</p></div><div><span class="n">B</span><b>財富管理：效用與體驗</b><p>對高資產與超高資產客戶仍偏概念性；採用取決於可證明的好處，如私募市場取用、流動性、稅務或收益結果。（p. 39）</p></div><div><span class="n">C</span><b>散戶：取用 vs. 參與</b><p>更小投資單位擴大取用，但取用不等於參與；關鍵在於能否無縫嵌入日常金融活動。（p. 39）</p></div></div>
+      <blockquote>我們正處於史上最大規模的財富移轉之中。下一代精通科技、是數位原生世代。他們期待價值能以與資料相同的速度移轉。<cite>Deborah Querub · Citi Wealth · p. 39</cite></blockquote>
+    </div>
+  </div>
+</section>
+
+<section class="sec alt" id="s25" data-min="0">
+  <div class="wrap sec-in">
+    <div class="sh-meta"><span class="num">025/</span><span class="lab">( 新進者與既有機構 )</span><span class="pg">pp. 40–42</span></div>
+    <div class="sb">
+      <h2>功能被拆分重組，既有機構須在混合環境中轉型</h2>
+      <h3>新興參與者聚集的五項核心功能</h3>
+      <div class="rows" style="margin-top:28px"><div class="row"><div class="k">發行與結構設計</div><div class="v">代幣化平台、資產發行人與開發者。</div></div><div class="row"><div class="k">交易與流動性提供</div><div class="v">數位資產交易所、交易場所與鏈上造市商。</div></div><div class="row"><div class="k">保管與資產服務</div><div class="v">數位保管機構與錢包／金鑰管理業者。</div></div><div class="row"><div class="k">身分、法遵與信任層</div><div class="v">將 KYC/AML、權限與監理控制嵌入交易流程。</div></div><div class="row"><div class="k">核心基礎設施與互通性</div><div class="v">智能合約基礎設施、稽核機構與跨鏈互通方案。</div></div></div>
+      <p class="note" style="margin-top:14px">關鍵差異化不只是技術，而是能否大規模結合基礎設施、監理一致性與流動性（p. 41）。</p>
+      <h3>既有機構的獲利機會</h3>
+      <div class="flow" style="--n:2;margin-top:8px"><div><span class="n">近期</span><b>現有服務延伸</b><p>發行平台；數位資產保管；法律、技術與結構設計顧問；協助初級發行與次級交易的券商服務。（p. 41）</p></div><div><span class="n">新興</span><b>新服務</b><p>造市與流動性提供；運用交易層級透明度的數據分析；結構型商品、借貸與擔保融資等收益型產品；代幣化資產管理。（p. 42）</p></div></div>
+      <p class="note" style="margin-top:14px">近期挑戰是代幣化與舊有系統並存：並行運作與跨系統連結短期內所費不貲，延後效率效益的實現（p. 42）。</p>
+      <blockquote>美國領先的金融機構如今正擁抱去中心化基礎設施，以提供 24x7 的鏈上市場。我們正在見證一個建立在開放協議與共享基礎設施之上的新金融體系奠基。<cite>Joseph Lubin · Consensys · p. 41</cite></blockquote>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s26" data-min="0">
+  <div class="wrap sec-in">
+    <div class="sh-meta"><span class="num">026/</span><span class="lab">( Fig. 7 )</span><span class="pg">pp. 42–44</span></div>
+    <div class="sb">
+      <h2>關鍵不在公有或私有，而在如何組合</h2>
+      <p class="lead">取捨在於開放性、速度與控制力；關鍵已不是公有或私有之爭，而是如何將<strong>基礎設施、法遵層與結算資產</strong>組合成連貫的營運模式（p. 44）。</p>
+      <div class="mx" style="margin-top:28px"><table>
+        <thead><tr><th></th><th>公有無須許可</th><th>私有許可制</th><th>公有許可制</th></tr></thead>
+        <tbody id="f7"></tbody>
+      </table></div>
+      <div class="cap" id="f7cap"></div>
+      <p class="src">Figure 7. Comparing different blockchain design choices. 資料來源：Citi Institute（p. 43）。</p>
+      <div class="flow" style="--n:2;margin-top:32px"><div><span class="n">i</span><b>結算資產常被忽略</b><p>穩定幣、銀行主導網路上的代幣化存款或 CBDC，都可能實質影響基礎設施選擇；機構多讓發行配合其信任且能取用的結算軌道。（p. 43）</p></div><div><span class="n">ii</span><b>法遵移到應用層</b><p>身分、KYC/AML、轉讓限制與權限可透過智能合約與中介軟體嵌入，讓公有基礎設施也能支援受監理用途。（p. 43）</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec alt" id="s27" data-min="0">
+  <div class="wrap sec-in">
+    <div class="sh-meta"><span class="num">027/</span><span class="lab">( 風險 )</span><span class="pg">pp. 44–45</span></div>
+    <div class="sb">
+      <h2>風險不在技術，而在核心金融原則能否維持</h2>
+      <p class="lead">風險較少在於技術，而在於所有權、結算完整性與投資人保護等<strong>核心金融原則</strong>能否維持。</p>
+      <div style="margin-top:28px">
+        <details class="acc" open><summary><span class="k">私人貨幣的結算風險</span><span class="v">挑戰「貨幣單一性」</span></summary><div class="body">以穩定幣結算可能引入信用、流動性與贖回風險；壓力情境下兌換為央行貨幣的能力可能受損。市場正探索代幣化存款與代幣化 MMF 作為替代結算資產。（p. 44）</div></details>
+        <details class="acc"><summary><span class="k">所有權不明確</span><span class="v">經濟曝險與法律所有權分離</span></summary><div class="body">持有代幣不必然賦予對底層資產可執行的權利；原生發行可大幅降低此風險，但取決於各法域承認。（p. 44）</div></details>
+        <details class="acc"><summary><span class="k">投資人保護與揭露</span><span class="v">不當銷售風險</span></summary><div class="body">代幣化資產可能被包裝成與傳統證券等同；Clarity Act 等提案要求相同的揭露與投資人保護標準。（p. 44）</div></details>
+        <details class="acc"><summary><span class="k">混合模式與分散化</span><span class="v">重新引入傳統風險</span></summary><div class="body">不透明、責任不清、交易對手曝險；平台分散降低流動性效率、限制軋差效益。（p. 45）</div></details>
+        <details class="acc"><summary><span class="k">資產選擇與流動性</span><span class="v">容易發行 ≠ 天生具交易性</span></summary><div class="body">若底層資產缺乏流動性，代幣化無法改變基本面。（p. 45）</div></details>
+        <details class="acc"><summary><span class="k">新興系統性風險</span><span class="v">集中、傳染與元件依賴</span></summary><div class="body">控制權集中於少數平台；互通性創造新傳染管道；原子結算依賴智能合約、預言機與跨鏈橋。（p. 45）</div></details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="c6" data-range="pp. 46 – 51">
+  <div class="wrap"><div class="big">VI.</div><div><span class="lab">Next Frontier &amp; Conclusion</span><h2>鏈上金融與結論</h2><p>On-Chain Finance · Global Standard Setters</p></div></div>
+</section>
+
+<section class="sec" id="s28" data-min="0">
+  <div class="wrap sec-in">
+    <div class="sh-meta"><span class="num">028/</span><span class="lab">( DeFi )</span><span class="pg">pp. 46–48</span></div>
+    <div class="sb">
+      <h2>DeFi 是補充而非取代</h2>
+      <p class="lead">DeFi 不太可能取代傳統金融，而是<strong>加以補充</strong>；擔保品管理、結算與資產服務移往鏈上，資產創設、銷售與監理仍留在既有體系（p. 48）。</p>
+      <div class="figs" style="--n:3;margin-top:32px">
+        <div><span class="v">~1,800<small>億美元</small></span><p>DeFi 總鎖倉價值（TVL）2021 年高峰</p></div>
+        <div><span class="v">~1,700<small>億美元</small></span><p>2025 年高峰</p></div>
+        <div><span class="v">~1,000<small>億美元</small></span><p>目前（p. 47）</p></div>
+      </div>
+      <div class="flow" style="--n:3;margin-top:32px">
+        <div><span class="n">1</span><b>全天候連續市場</b><p>沒有市場截止時間或結算時窗。</p></div>
+        <div><span class="n">2</span><b>原子結算</b><p>設計上即為款券同步交割（DvP）。</p></div>
+        <div><span class="n">3</span><b>資產與貨幣層可程式化</b><p>保證金追繳、票息、擔保品觸發條件直接嵌入。</p></div>
+      </div>
+      <blockquote>對終端使用者而言，價值不只是效率，而是取得收益（如借貸協議）、碎片化持有，以及接觸過去許多人無法接觸的資產類別（即私募資產）。<cite>Germán Soto Sanchez · Broadridge · p. 48</cite></blockquote>
+    </div>
+  </div>
+</section>
+
+<section class="sec alt" id="s29" data-min="0">
+  <div class="wrap sec-in">
+    <div class="sh-meta"><span class="num">029/</span><span class="lab">( 鏈上金融驅動力 )</span><span class="pg">p. 49</span></div>
+    <div class="sb">
+      <h2>代幣化如何推動鏈上金融</h2>
+      <p class="lead">DeFi 迄今依賴加密原生資產，帶來波動並限制採用；代幣化可提升鏈上資產的<strong>品質與多樣性</strong>。</p>
+      <div class="flow" style="--n:3;margin-top:32px"><div><span class="n">1</span><b>擴大鏈上資產範圍</b><p>債券、股票、基金與存款上鏈，引入更穩定、更熟悉的擔保品。</p></div><div><span class="n">2</span><b>鏈上結算閉環</b><p>代幣化資產與鏈上貨幣配對，DvP 與擔保品流動原生於鏈上，縮短結算時差、降低擔保品緩衝。</p></div><div><span class="n">3</span><b>促進機構參與</b><p>提供與既有工具相似的資產，即使底層軌道不同。</p></div></div><div class="rows" style="margin-top:28px"><div class="row"><div class="k">監理</div><div class="v">美國「數位資產市場清晰法案（Clarity Act）」仍在參議院審議中，指向更明確的數位資產分類與 SEC／CFTC 監管分工。</div></div><div class="row"><div class="k">取捨</div><div class="v">穩定幣收益與鏈上激勵的持續爭論，凸顯創新與金融穩定之間的取捨。</div></div><div class="row"><div class="k">展望</div><div class="v">分散將使採用漸進；近期聚焦高品質擔保品與財資用途，長期可能延伸至證券化與結構型融資。</div></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="s30" data-min="0">
+  <div class="wrap sec-in">
+    <div class="sh-meta"><span class="num">030/</span><span class="lab">( 代幣化標準 )</span><span class="pg">p. 51</span></div>
+    <div class="sb">
+      <h2>代幣化標準仍處早期，多套框架相互競爭</h2>
+      <div class="rows" style="margin-top:28px"><div class="row"><div class="k">ERC-20／ERC-721</div><div class="v">為以太坊上的同質化與非同質化代幣建立共同框架。</div></div><div class="row"><div class="k">ERC-1400</div><div class="v">證券型代幣框架，納入轉讓限制、身分驗證、投資人權限與法遵控制，以支援受監理的金融資產。</div></div><div class="row"><div class="k">PCI SSC</div><div class="v">支付領域的代幣化指引：以代碼取代敏感的支付卡資料，提升安全並降低詐欺風險。</div></div><div class="row"><div class="k">意義</div><div class="v">更高程度的標準化有助降低生態系分散、改善平台與結算資產間的互通性，並支持機構採用。</div></div></div><p class="src">p. 51</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec alt" id="s31" data-min="0">
+  <div class="wrap sec-in">
+    <div class="sh-meta"><span class="num">031/</span><span class="lab">( 結論 )</span><span class="pg">pp. 6, 50–51</span></div>
+    <div class="sb">
+      <h2>規模化取決於互通性、法律確定性與結算設計</h2>
+      <div class="rows" style="margin-top:28px">
+        <div class="row"><div class="k">FSB</div><div class="v">將代幣化定義為運用 DLT 等新技術以代幣形式發行或表彰資產；2024 年報告指出目前規模尚小，未對全球金融穩定構成重大風險，若採用加速則需密切監測。（p. 50）</div></div>
+        <div class="row"><div class="k">IOSCO</div><div class="v">活動集中於少數用途與司法管轄區，效益尚未大規模實現；平台分散、缺乏互通與廣泛使用的鏈上結算資產；風險大致與傳統市場一致，但以新的形式出現。（p. 50）</div></div>
+        <div class="row"><div class="k">BIS</div><div class="v">代幣化是貨幣與金融體系演進的下一步，將訊息傳遞、對帳與結算整合為單一作業；結合央行準備金、商業銀行貨幣與政府債券的統一帳本，須維持單一性、彈性與完整性。（p. 50）</div></div>
+        <div class="row"><div class="k">IMF</div><div class="v">屬金融架構的結構性轉變；效益取決於明確政策框架、法律確定性、安全結算資產與健全治理，否則可能因速度、集中與分散而放大不穩定。（p. 51）</div></div>
+      </div>
+      <p class="lead">各機構觀點共同指向三項限制：<strong>互通性、法律確定性與結算設計</strong>（p. 51）。</p>
+      <blockquote>代幣化的未來路徑，取決於技術能力的程度可能較低，而更取決於監理一致性、流動性協調，以及管理混合架構複雜性的能力。<cite>Citi Institute · p. 6</cite></blockquote>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer><div class="wrap">
+  <div>Sharma, P., Shah, R., Chahal, S., Ghose, R., Bantanidis, S., &amp; Master, K. (2026). <i>Tokenization 2030: Wall Street on-chain</i> (Citi GPS: Global Perspectives &amp; Solutions). Citi Institute, Citigroup.</div>
+  <div><kbd>←</kbd> <kbd>→</kbd> 切換段落 · <kbd>M</kbd> 目錄</div>
+</div></footer>
+
+<div class="prog" aria-label="段落導覽"><span class="lab"><span class="pt">段落 </span><span id="pgCur">—</span></span><button id="pgPrev" aria-label="上一段">‹</button><button id="pgNext" aria-label="下一段">›</button></div>
+
+<div class="ov" id="ov" hidden role="dialog" aria-label="目錄"><div class="wrap">
+  <div class="ov-top"><span class="lab">( 目錄 )</span><button id="ovClose">關閉 ✕</button></div>
+  <div class="ov-cols" id="ovCols"></div>
+  <p class="tot" id="ovTot"></p>
+</div></div>
+
+<script>
+(()=>{
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const NS='http://www.w3.org/2000/svg';
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function el(tag,attrs={},parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function tx(parent,x,y,s,cls,anchor){const t=el('text',{x,y,class:cls||'','text-anchor':anchor||'start'},parent);t.textContent=s;return t;}
+
+/* ---------- theme ---------- */
+const root=document.documentElement;
+try{const th=localStorage.getItem('tk-theme');if(th)root.dataset.theme=th;}catch(e){}
+$('#themeBtn').onclick=()=>{const dark=root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;root.dataset.theme=dark?'light':'dark';try{localStorage.setItem('tk-theme',root.dataset.theme)}catch(e){};rerenderAll();};
+
+/* ---------- text tabs ---------- */
+const TABS={
+ t5:[
+  `<p>SEC 於 2026 年 1 月釐清聯邦證券法對代幣化證券的適用，重申<strong>技術中立</strong>：資產外加數位包裝並不改變其監理待遇。擬議中的市場結構改革將區分商品與證券，並釐清 SEC 與 CFTC 的監管。</p>`,
+  `<p>MiCA 為加密資產建立全歐盟統一框架；代幣化證券則適用既有資本市場規則與 <strong>DLT 試行制度</strong>。業界公會指出，試行制度範圍與設計有限，正限制其擴大代幣化資本市場的成效。</p>`,
+  `<p>英格蘭銀行與 FCA 推出<strong>數位證券沙盒</strong>，讓業者在真實受監理環境中測試 DLT 發行、交易與結算。2026 年 4 月 30 日，FCA 發布 PS26/7〈推進基金代幣化〉。</p>`,
+  `<p>香港與新加坡透過牌照制度推進；香港已在監管下完成代幣化債券發行。新加坡 MAS 的 <strong>Project Guardian</strong> 已推進至實際試點，測試代幣化存款、外匯與流動性用途。</p>`],
+ t7:[
+  `<div class="rows"><div class="row"><div class="k">自動化財資與動態融資</div><div class="v">公司債可在現金準備超過門檻時觸發買回，或依即時數據調整票息，<strong>將靜態負債轉為主動的資本管理工具</strong>。</div></div><div class="row"><div class="k">直接觸及投資人</div><div class="v">即時掌握投資人結構、交易型態與地理分布，降低對中介的依賴。</div></div></div>`,
+  `<div class="rows"><div class="row"><div class="k">即時簿記降低承銷風險</div><div class="v">智能合約自動化聯合承銷與配售；更快結算降低交易對手風險與資本要求。</div></div><div class="row"><div class="k">可組合的跨資產商品</div><div class="v">將私募股權、不動產等多資產曝險綑綁為單一代幣。</div></div></div>`,
+  `<div class="rows"><div class="row"><div class="k">原子結算降低對手風險</div><div class="v">鏈上 DvP 讓資產與現金同時交換，<strong>降低 T+1／T+2 週期中內含的風險</strong>。</div></div><div class="row"><div class="k">法遵即服務</div><div class="v">許可制流動性池與錢包層級規則，實現量身取用與自動化法遵。</div></div></div>`,
+  `<div class="rows"><div class="row"><div class="k">公司行動自動化</div><div class="v">智能合約自動處理股利、票息、公司行動與投票，降低對帳錯誤。</div></div><div class="row"><div class="k">數位與自主保管</div><div class="v">錢包基礎設施、金鑰管理與顧問服務，創造高價值業務線。</div></div></div>`,
+  `<div class="rows"><div class="row"><div class="k">降低基金行政成本</div><div class="v">單一帳本記錄，即時自動化申報 NAV，降低後台成本。</div></div><div class="row"><div class="k">主動管理的鏈上基金</div><div class="v">規則化投資組合與動態再平衡，超越傳統 ETF。</div></div></div>`,
+  `<div class="rows"><div class="row"><div class="k">不可竄改的所有權證明</div><div class="v">在公開帳本上擁有密碼學所有權證明，無須中介即可驗證。</div></div><div class="row"><div class="k">鏈上借貸提升收益</div><div class="v">代幣化證券可在鏈上貨幣市場出借，賺取額外收益。</div></div></div>`]
+};
+function bindTextTabs(){$$('[data-tabs]').forEach(tl=>{const id=tl.dataset.tabs,pan=$('#'+id);const set=k=>{$$('button',tl).forEach(b=>b.setAttribute('aria-selected',b.dataset.k==k));pan.innerHTML=TABS[id][k]+`<p class="src">原文 ${id==='t5'?'Figure 1，p. 13':'Figure 3，p. 18'}</p>`;};$$('button',tl).forEach(b=>b.onclick=()=>set(b.dataset.k));set(0);});}
+bindTextTabs();
+$$('[data-st]').forEach(tl=>{const ps=[...$(`[data-stp="${tl.dataset.st}"]`).children];$$('button',tl).forEach(bt=>bt.onclick=()=>{$$('button',tl).forEach(x=>x.setAttribute('aria-selected',x===bt));ps.forEach((p,i)=>p.hidden=i!=bt.dataset.k);});});
+
+/* ---------- tooltip helper ---------- */
+function tipFor(host){let t=$('.tip',host);if(!t){t=document.createElement('div');t.className='tip';host.appendChild(t);}return t;}
+function showTip(host,e,html){const t=tipFor(host);t.innerHTML=html;const r=host.getBoundingClientRect();let x=e.clientX-r.left+14,y=e.clientY-r.top+14;if(x+t.offsetWidth>r.width)x=e.clientX-r.left-t.offsetWidth-14;t.style.left=x+'px';t.style.top=y+'px';t.style.opacity=1;}
+function hideTip(host){const t=$('.tip',host);if(t)t.style.opacity=0;}
+
+/* ---------- Fig. 2 grouped bars ---------- */
+const F2=[['交易後處理成本',[32,48,51]],['流動性／資產移動性',[34,41,43]],['資產負債表成本（含 RWA、LCR）',[24,37,32]],['買賣價差',[28,37,30]],['市場週轉率',[32,40,27]],['新產品營收（含銷售）',[null,38,26]],['發行成本',[24,33,25]]];
+const YR=[{n:'2023',c:'--rule',on:true},{n:'2024',c:'--c2',on:true},{n:'2025',c:'--accent',on:true}];
+function renderLegend2(){$('#f2leg').innerHTML=YR.map((y,i)=>`<button aria-pressed="${y.on}" data-i="${i}"><i style="background:${css(y.c)}"></i>${y.n}</button>`).join('');
+  $$('#f2leg button').forEach(b=>b.onclick=()=>{YR[b.dataset.i].on=!YR[b.dataset.i].on;renderF2();});}
+function renderF2(){renderLegend2();const host=$('#f2');host.innerHTML='';const vis=YR.map((y,i)=>i).filter(i=>YR[i].on);
+  const W=760,L=0,R=690,top=6,lab=24,bh=12,gap=3,gh=lab+vis.length*(bh+gap)+10,H=top+F2.length*gh+30;
+  const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'原文 Figure 2'},host);
+  const X=v=>L+v/60*(R-L);
+  const g=el('g',{class:'grid'},svg);const ax=el('g',{class:'axis'},svg);
+  [0,20,40,60].forEach(v=>{el('line',{x1:X(v),x2:X(v),y1:top,y2:H-26},g);tx(ax,X(v),H-8,v+'%','',v===0?'start':'middle');});
+  F2.forEach((r,j)=>{const y0=top+j*gh;tx(svg,L,y0+18,r[0],'lbl');
+    vis.forEach((i,k)=>{const v=r[1][i],y=y0+lab+k*(bh+gap);if(v==null){tx(svg,L,y+bh-1,'原圖無數值','xt');return;}
+      el('rect',{x:L,y,width:X(v)-L,height:bh,rx:2,fill:css(YR[i].c)},svg);tx(svg,X(v)+6,y+bh-1,v+'%','val');});
+    const hit=el('rect',{class:'hit',x:0,y:y0,width:W,height:gh-8},svg);
+    hit.addEventListener('mousemove',e=>showTip(host,e,`<div class="h">${r[0]}</div>`+YR.map((y,i)=>`<div class="r"><span><i style="background:${css(y.c)}"></i>${y.n}</span><b>${r[1][i]==null?'—':r[1][i]+'%'}</b></div>`).join('')));
+    hit.addEventListener('mouseleave',()=>hideTip(host));
+    svg.insertBefore(hit,svg.firstChild);});
+}
+
+/* ---------- Fig. 4 range chart ---------- */
+const F4=[['McKinsey & Company',1,4,null,'2030'],['Deutsche Bank Research Institute',1.5,2,null,'2030'],['Ripple 與 BCG',9.4,null,null,'2030'],['Roland Berger',10,null,null,'2030'],['ARK Invest',11,null,null,'2030'],['BCG 與 ADDX',16.1,null,null,'2030'],['Ripple 與 BCG',18.9,null,null,'2033'],['本報告 Citi Institute',2.7,8.2,5.5,'2030']];
+function renderF4(){const host=$('#f4');host.innerHTML='';const W=760,L=300,R=730,rh=40,top=8,H=top+F4.length*rh+34;
+  const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'原文 Figure 4'},host);const X=v=>L+v/20*(R-L);
+  const g=el('g',{class:'grid'},svg),ax=el('g',{class:'axis'},svg);
+  [0,5,10,15,20].forEach(v=>{el('line',{x1:X(v),x2:X(v),y1:top,y2:H-26},g);tx(ax,X(v),H-8,'$'+v+' 兆','','middle');});
+  F4.forEach((r,i)=>{const y=top+i*rh+rh/2,own=i===F4.length-1,c=css(own?'--accent':'--c2');
+    if(own)el('line',{x1:0,x2:W,y1:y-rh/2,y2:y-rh/2,stroke:css('--ink'),'stroke-width':1},svg);
+    tx(svg,0,y+5,r[0]+(r[4]==='2033'?'（2033）':''),'lbl');
+    const hi=r[2]??r[1],mid=r[3];
+    if(r[2]!=null)el('line',{x1:X(r[1]),x2:X(r[2]),y1:y,y2:y,stroke:c,'stroke-width':3,'stroke-linecap':'round'},svg);
+    (mid!=null?[mid]:(r[2]!=null?[r[1],r[2]]:[r[1]])).forEach(v=>el('circle',{cx:X(v),cy:y,r:6,fill:c,stroke:css('--bg'),'stroke-width':2},svg));
+    const lab=mid!=null?`${mid}（${r[1]}–${r[2]}）`:(r[2]!=null?`${r[1]}–${r[2]}`:`${r[1]}`);
+    const far=X(hi)>R-90;tx(svg,far?X(r[1])-12:X(hi)+12,y+5,lab,'val',far?'end':'start');
+    const hit=el('rect',{class:'hit',x:0,y:y-rh/2,width:W,height:rh},svg);svg.insertBefore(hit,svg.firstChild);
+    hit.addEventListener('mousemove',e=>showTip(host,e,`<div class="h">${r[0]} · ${r[4]}</div><div class="r"><span>預測規模</span><b>$${lab} 兆</b></div>`));
+    hit.addEventListener('mouseleave',()=>hideTip(host));});
+}
+
+/* ---------- Fig. 5 scenario bars ---------- */
+const SC=[{k:'悲觀',tot:2.7,say:'悲觀情境假設採用僅達基本情境的近一半：監理協調較慢、跨平台互通性有限、機構參與延遲，並持續依賴傳統基礎設施（p. 20）。'},
+ {k:'基本',tot:5.5,say:'基本情境約 5.5 兆美元，其中<strong>公開股票 3.6 兆</strong>（美國 2.6 兆）、公開固定收益 1.4 兆；私募信貸、私募股權各約 0.1 兆（p. 21）。'},
+ {k:'樂觀',tot:8.2,say:'樂觀情境假設機構採用、監理進展與基礎設施發展更快，採用達基本情境的 1.5 倍（p. 20）。'}];
+const F5=[['公開固定收益',168,[.4,.9,1.3],[.7,1.4,2.2],0],['美國國庫券',8,[5,10,15],[.4,.8,1.3],1],['貨幣市場基金',12,[2.5,5,7.5],[.3,.6,.9],1],['公開股票',191,[1,1.9,2.9],[1.8,3.6,5.4],0],['美國',86,[1.5,3,4.5],[1.3,2.6,3.9],1],['其他地區',105,[.5,1,1.5],[.5,1,1.6],1],['私募信貸',5,[1.1,2.2,3.3],[.1,.1,.2],0],['私募股權',12,[.4,.8,1.3],[.1,.1,.2],0],['不動產基金',17,[.5,1.1,1.7],[.1,.2,.3],0]];
+let s5=1;
+function renderF5(){const s=SC[s5];
+  $('#f5').innerHTML=`<div style="font-weight:500"><span>合計</span><div class="track"><div class="fill b2" style="width:${s.tot/8.2*100}%"></div></div><span class="val">$${s.tot}<small>兆美元</small></span></div>`+
+   F5.map(r=>`<div class="${r[4]?'sub':''}"><span>${r[4]?'└ ':''}${r[0]}</span><div class="track"><div class="fill" style="width:${r[3][s5]/8.2*100}%"></div></div><span class="val">$${r[3][s5]}<small>${r[2][s5]}%</small></span></div>`).join('');
+  $('#f5v').innerHTML=s.say;$$('#f5seg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===s5));}
+$$('#f5seg button').forEach(b=>b.onclick=()=>{s5=+b.dataset.s;renderF5();});
+renderF5();
+
+/* ---------- Fig. 6 quadrant ---------- */
+const Q6={
+ a:['銷售主導的挑戰者','數位券商、金融科技業者與財富管理平台','發行門檻降低後，<strong>瓶頸從「產品製造」轉向銷售、客戶取得與互動</strong>；價值池可能轉向掌握客戶關係與數據的一方。','pp. 35–36'],
+ b:['結構性統籌者','部分銀行、資產管理公司、穩定幣發行商','同時掌控資產發行與結算軌道，能影響市場設計與兩層經濟價值的分配；<strong>優勢取決於結算層的規模與監理認可</strong>。','p. 35'],
+ c:['最受衝擊者','傳統交易後中介機構','既不掌控發行也不掌控結算；與對帳、處理作業相關的營收池可能萎縮，<strong>須轉向擔保品管理與系統互通等高附加價值服務</strong>。','p. 36'],
+ d:['現金基礎設施提供者','部分穩定幣發行商、無代幣化資產產品的銀行','位居結算流量中心，獲取準備金收益、浮存金與交易費用；<strong>若結算商品化，利潤可能被壓縮</strong>。','p. 36']};
+let q6='b';
+function renderF6(){$('#f6').innerHTML=`<div class="ax ay">資產發行掌控度　低 → 高</div>`+['a','b','c','d'].map(k=>`<button aria-pressed="${k===q6}" data-q="${k}"><b>${Q6[k][0]}</b><span class="w">${Q6[k][1]}</span></button>`).join('')+`<div></div><div class="ax axx">鏈上貨幣／結算軌道掌控度　低 → 高</div>`;
+  $$('#f6 button').forEach(b=>b.onclick=()=>{q6=b.dataset.q;renderF6();});
+  const d=Q6[q6];$('#f6cap').innerHTML=`<span class="d">${d[0]}</span>${d[2]}<span class="note">（${d[3]}）</span>`;}
+renderF6();
+
+/* ---------- Fig. 7 matrix ---------- */
+const F7=[['存取','對所有參與者開放','共享或開放的基礎設施，加上許可制存取層（身分、白名單）','開放的基礎設施，僅限授權參與者存取'],
+ ['治理','去中心化，由協議驅動','中心化或由聯盟主導','分散式治理，並受監理監督'],
+ ['流動性','因全球皆可存取，理論流動性最高','因網路封閉、資金池分散而有限','中等；低於公有鏈、高於私有網路'],
+ ['互通性','高；可與其他協議無縫整合','原生有限，透過互通層與聯盟連結改善','選擇性；僅與核准協議互通'],
+ ['隱私','低；所有交易皆可見（假名制）','高；資料僅與授權參與者共享','可配置；使用隱私層（如零知識證明）'],
+ ['可擴展性','不一；透過第二層、Rollup 與模組化架構因應','高；處理量受控、效能可預測','中至高；取決於架構與許可層'],
+ ['例子','Ethereum、Solana','Hyperledger Fabric、R3 Corda','Canton Network、Provenance Blockchain']];
+const F7C='早期機構多偏好私有許可制或混合模式；但愈來愈多發行出現在公有鏈上，例如貝萊德 <strong>BUIDL</strong> 在以太坊推出並擴展至多條鏈，富蘭克林坦伯頓 <strong>FOBXX</strong> 起源於 Stellar 後延伸至以太坊（pp. 43–44）。';
+$('#f7').innerHTML=F7.map((r,i)=>`<tr data-i="${i}"><th>${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('');
+$$('#f7 tr').forEach(tr=>tr.onclick=()=>{$$('#f7 tr').forEach(x=>x.classList.toggle('on',x===tr));const r=F7[tr.dataset.i];$('#f7cap').innerHTML=`<span class="d">${r[0]}</span>公有無須許可：${r[1]}｜私有許可制：${r[2]}｜公有許可制：${r[3]}`;});
+$('#f7cap').innerHTML=F7C;
+
+/* ---------- navigation, TOC, timer ---------- */
+const stops=$$('#hero, .chapter, .sec');
+const secs=$$('.sec');
+let cur=0;
+const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){cur=stops.indexOf(en.target);const s=en.target.classList.contains('sec')?en.target.id.slice(1):(en.target.id==='hero'?'—':en.target.querySelector('.big').textContent);$('#pgCur').textContent=s+(en.target.classList.contains('sec')?' / '+secs.length:'');}});},{rootMargin:'-45% 0px -50% 0px'});
+stops.forEach(s=>io.observe(s));
+const go=d=>{const i=Math.max(0,Math.min(stops.length-1,cur+d));stops[i].scrollIntoView({behavior:'smooth'});cur=i;};
+$('#pgPrev').onclick=()=>go(-1);$('#pgNext').onclick=()=>go(1);
+
+const chs=$$('.chapter');let total=0;
+$('#ovCols').innerHTML=chs.map(ch=>{const items=[];let n=ch.nextElementSibling;while(n&&n.classList.contains('sec')){items.push(n);n=n.nextElementSibling;}
+  const sub=items.reduce((a,s)=>a+(+s.dataset.min||0),0);total+=sub;
+  return `<div class="ov-grp"><a class="ov-gh" href="#${ch.id}"><span class="big">${ch.querySelector('.big').textContent}</span><span><span class="lab">${ch.querySelector('.lab').textContent}</span><span class="gt">${ch.querySelector('h2').textContent}</span></span></a><ol>`+
+   items.map(s=>`<li><a href="#${s.id}"><span class="num">${s.id.slice(1)}</span><span class="t">${s.querySelector('h2').textContent}</span><span class="lab">${s.querySelector('.sh-meta .pg').textContent}</span></a></li>`).join('')+'</ol></div>';}).join('');
+$('#ovTot').textContent='頁碼對應原報告 PDF';
+
+const ov=$('#ov');
+const openOv=o=>{ov.hidden=!o;document.body.style.overflow=o?'hidden':'';if(o)$('#ovClose').focus();};
+$('#tocBtn').onclick=()=>openOv(true);$('#ovClose').onclick=()=>openOv(false);
+ov.addEventListener('click',e=>{if(e.target.closest('a'))openOv(false);});
+
+
+document.addEventListener('keydown',e=>{
+  if(e.target.matches('input,textarea'))return;
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key==='Escape'&&!ov.hidden){openOv(false);return;}
+  if(!ov.hidden)return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(1);}
+  else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(-1);}
+  else if(e.key==='m'||e.key==='M')openOv(true);
+});
+
+function rerenderAll(){renderF2();renderF4();}
+rerenderAll();
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',rerenderAll);
+})();
+</script>
+</body>
+</html>
